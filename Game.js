@@ -3,6 +3,7 @@ import { Alert, ScrollView, TouchableOpacity, View } from 'react-native';
 import { db, C, F, T, Btn, Input, run, safety, nameOf, center } from './lib';
 import Uno from './Uno';
 import Quiz from './Quiz';
+import Lie from './Lie';
 
 const ms = (time) => Date.parse(time.replace(/(\.\d{3})\d+/, '$1'));
 
@@ -57,6 +58,8 @@ export default function Game({ id, me, other, back, next }) {
     view = <Uno id={id} me={me} />;
   } else if (g.phase === 'play' && g.kind === 'quiz') {
     view = <Quiz g={g} me={me} reload={load} />;
+  } else if (g.phase === 'play' && g.kind === 'lie') {
+    view = <Lie g={g} me={me} reload={load} />;
   } else if (g.phase === 'play') {
     view = (
       <>
@@ -80,6 +83,7 @@ export default function Game({ id, me, other, back, next }) {
       <>
         <T size={56} style={center}>{won ? '🎉' : '👑'}</T>
         {say(won ? 'You won!' : 'You lost!')}
+        {g.kind === 'lie' && !!g.note?.startsWith('The lie') && note(g.note)}
         {note(won ? (secs ? 'Your friend is choosing' : 'Time is up. You decide for them')
           : (secs ? 'Choose between Truth or Dare' : 'Time is up. The winner decides'))}
         {clock}
