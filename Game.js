@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { db, C, F, T, Btn, Input, run, safety, nameOf, center } from './lib';
+import Uno from './Uno';
 
 const ms = (time) => Date.parse(time.replace(/(\.\d{3})\d+/, '$1'));
 
@@ -47,6 +48,8 @@ export default function Game({ id, me, other, back }) {
   if (g.phase === 'invited') {
     view = g.p2 === me ? <>{say('You are challenged!')}<Btn title="Accept challenge" onPress={() => act('accept')} /></>
       : say('Waiting for your friend to accept…');
+  } else if (g.phase === 'play' && g.kind === 'uno') {
+    view = <Uno id={id} me={me} />;
   } else if (g.phase === 'play') {
     view = (
       <>

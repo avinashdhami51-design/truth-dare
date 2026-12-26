@@ -136,7 +136,7 @@ function Main({ user }) {
   const friends = data.friends.filter((f) => f.accepted).map((f) => person(f.a === me.id ? f.b : f.a)).filter(Boolean);
   const requests = data.friends.filter((f) => !f.accepted && f.b === me.id).map((f) => person(f.a)).filter(Boolean);
   const challenge = async (other) => {
-    const { data: game } = await run(db.rpc('challenge', { other }));
+    const { data: game } = await run(db.rpc('challenge_any', { other }));
     if (game) setView({ game, other });
   };
   const answer = async (other, ok) => { await run(db.rpc('answer_friend', { other, ok })); load(); };
