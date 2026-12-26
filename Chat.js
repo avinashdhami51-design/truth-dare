@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react';
-import { Alert, Text, TextInput, TouchableOpacity } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ScrollView, View } from 'react-native';
+import { db, C, F, T, Btn, Input, Avatar, run, nameOf } from './lib';
 
-export default function Chat({ db, me, other, back }) {
+export default function Chat({ me, other, back }) {
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState('');
+  const list = useRef(null);
   const load = async () => {
     const { data } = await db.from('messages').select()
-      .or(`and(sender.eq.${me},receiver.eq.${other}),and(sender.eq.${other},receiver.eq.${me})`)
+      .or(`and(sender.eq.${me},receiver.eq.${other.id}),and(sender.eq.${other.id},receiver.eq.${me})`)
       .order('id', { ascending: false }).limit(50);
     if (data) setMessages(data.reverse());
   };
@@ -14,29 +16,33 @@ export default function Chat({ db, me, other, back }) {
     load();
     const timer = setInterval(load, 2000);
     return () => clearInterval(timer);
-  }, [other]);
+  }, [other.id]);
   const send = async () => {
     const body = text.trim();
     if (!body) return;
-    const { error } = await db.from('messages').insert({ sender: me, receiver: other, body });
-    if (error) return Alert.alert(error.message);
-    setText('');
-    load();
+    const { error } = await run(db.from('messages').insert({ sender: me, receiver: other.id, body }));
+    if (!error) { setText(''); load(); }
   };
-  const box = { padding: 12, borderRadius: 8, fontSize: 16, color: '#111' };
   return (
-    <>
-      <Text style={box} onPress={back}>‹ Back</Text>
-      {messages.map((m) => (
-        <Text key={m.id} style={[box, m.sender === me
-          ? { alignSelf: 'flex-end', backgroundColor: '#ddd6fe' }
-          : { alignSelf: 'flex-start', backgroundColor: '#fff' }]}>{m.body}</Text>
-      ))}
-      <TextInput style={[box, { borderWidth: 1, borderColor: '#999', backgroundColor: '#fff' }]}
-        value={text} onChangeText={setText} placeholder="Message" placeholderTextColor="#777" maxLength={500} />
-      <TouchableOpacity style={[box, { backgroundColor: '#6d28d9' }]} onPress={send}>
-        <Text style={{ color: '#fff', textAlign: 'center', fontWeight: 'bold' }}>Send</Text>
-      </TouchableOpacity>
-    </>
+    <View style={{ flex: 1 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderBottomWidth: 1, borderColor: C.border }}>
+        <T size={28} color={C.light} onPress={back}>‹</T>
+        <Avatar p={other} size={40} />
+        <T f={F.s}>{nameOf(other)}</T>
+      </View>
+      <ScrollView ref={list} style={{ flex: 1 }} contentContainerStyle={{ padding: 16, gap: 8 }}
+        onContentSizeChange={() => list.current?.scrollToEnd()}>
+        {messages.map((m) => (
+          <View key={m.id} style={{ alignSelf: m.sender === me ? 'flex-end' : 'flex-start', maxWidth: '80%',
+            backgroundColor: m.sender === me ? C.primary : C.high, borderRadius: 18, padding: 12 }}>
+            <T>{m.body}</T>
+          </View>
+        ))}
+      </ScrollView>
+      <View style={{ flexDirection: 'row', gap: 8, padding: 12 }}>
+        <Input style={{ flex: 1 }} placeholder="Type a message…" autoCapitalize="sentences" value={text} onChangeText={setText} maxLength={500} />
+        <Btn title="Send" onPress={send} />
+      </View>
+    </View>
   );
 }
