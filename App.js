@@ -136,13 +136,14 @@ function Main({ user }) {
   const friends = data.friends.filter((f) => f.accepted).map((f) => person(f.a === me.id ? f.b : f.a)).filter(Boolean);
   const requests = data.friends.filter((f) => !f.accepted && f.b === me.id).map((f) => person(f.a)).filter(Boolean);
   const challenge = async (other) => {
-    const { data: game } = await run(db.rpc('challenge_any', { other }));
+    const { data: game } = await run(db.rpc('start_game', { other }));
     if (game) setView({ game, other });
   };
   const answer = async (other, ok) => { await run(db.rpc('answer_friend', { other, ok })); load(); };
   const open = (p) => setView({ person: p });
 
-  if (view?.game) return <Game id={view.game} me={me.id} other={person(view.other)} back={close} />;
+  if (view?.game) return <Game key={view.game} id={view.game} me={me.id} other={person(view.other)} back={close}
+    next={(game) => setView({ game, other: view.other })} />;
   if (view?.chat) return <Chat me={me.id} other={view.chat} back={close} />;
   if (view?.person) {
     const p = view.person;

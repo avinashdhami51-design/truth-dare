@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, TouchableOpacity, View } from 'react-native';
+import { Alert, ScrollView, TouchableOpacity, View } from 'react-native';
 import { db, C, F, T, Btn, Input, run, safety, nameOf, center } from './lib';
 import Uno from './Uno';
+import Quiz from './Quiz';
 
 const ms = (time) => Date.parse(time.replace(/(\.\d{3})\d+/, '$1'));
 
-export default function Game({ id, me, other, back }) {
+export default function Game({ id, me, other, back, next }) {
   const [g, setG] = useState(null);
   const [text, setText] = useState('');
   const [now, setNow] = useState(Date.now());
@@ -25,6 +26,10 @@ export default function Game({ id, me, other, back }) {
   useEffect(() => {
     if (g?.phase === 'write' && secs === 0) db.rpc('act', { gid: id, action: 'expire' }).then(load);
   }, [now]);
+  useEffect(() => { if (g?.next_id) next(g.next_id); }, [g?.next_id]);
+  const call = async (fn, args) => { await run(db.rpc(fn, args)); load(); };
+  const giveUp = () => Alert.alert('Accept defeat? 😈', 'You will pick Truth or Dare.',
+    [{ text: 'Cancel' }, { text: 'Yes', onPress: () => call('give_up', { gid: id }) }]);
   const act = async (action, arg) => { await run(db.rpc('act', { gid: id, action, arg })); load(); };
 
   if (!g) return <View style={{ padding: 20, gap: 12 }}><T>Loading…</T><Btn soft title="Back" onPress={back} /></View>;
@@ -50,6 +55,8 @@ export default function Game({ id, me, other, back }) {
       : say('Waiting for your friend to accept…');
   } else if (g.phase === 'play' && g.kind === 'uno') {
     view = <Uno id={id} me={me} />;
+  } else if (g.phase === 'play' && g.kind === 'quiz') {
+    view = <Quiz g={g} me={me} reload={load} />;
   } else if (g.phase === 'play') {
     view = (
       <>
@@ -98,17 +105,31 @@ export default function Game({ id, me, other, back }) {
       <>
         {say(g.choice.toUpperCase())}
         <T size={20} style={center}>{g.prompt}</T>
-        {won ? <Btn title="Done. Free them" onPress={() => act('free')} />
-          : note('Complete it and the winner will free you. You can quit anytime.')}
+        {!!g.reply && <T color={C.accent} style={center}>Reply: {g.reply}</T>}
+        {won ? <Btn title="Done. Free them" onPress={() => act('free')} /> : <>
+          <Input placeholder="Type your reply" autoCapitalize="sentences" value={text} onChangeText={setText} multiline maxLength={300} />
+          <Btn title="Send reply" onPress={() => call('send_reply', { gid: id, txt: text })} />
+          {note('The winner reads it and frees you. You can quit anytime.')}
+        </>}
       </>
     );
-  } else view = say(g.note || 'Game over');
+  } else {
+    const asked = g.p1 === me ? g.again1 : g.again2;
+    view = (
+      <>
+        {say(g.note || 'Game over')}
+        {!!g.winner && <Btn soft={asked} title={asked ? 'Waiting for your friend…' : 'Play again'}
+          onPress={() => call('play_again', { gid: id })} />}
+      </>
+    );
+  }
 
   return (
     <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }} keyboardShouldPersistTaps="handled">
       <T color={C.light} onPress={back}>‹ Back</T>
       <T f={F.s} style={center}>You VS {nameOf(other)}</T>
       {view}
+      {g.phase === 'play' && <Btn soft title="😈 I accept defeat" onPress={giveUp} />}
       {g.phase !== 'over' && <T color={C.error} style={center} onPress={() => act('quit')}>Quit game</T>}
       <T color={C.sub} style={center} onPress={() => safety(g.p1 === me ? g.p2 : g.p1)}>Report or block</T>
     </ScrollView>

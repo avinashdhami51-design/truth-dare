@@ -34,7 +34,9 @@ export default function Uno({ id, me }) {
   if (!u) return <T color={C.sub} style={center}>Dealing…</T>;
   const mine = u.turn === me;
   return (
-    <View style={{ gap: 12 }}>
+    <View style={{ gap: 12, padding: 12, borderRadius: 24, borderWidth: 2,
+      borderColor: mine ? C.primary : 'transparent', backgroundColor: mine ? `${C.primary}22` : 'transparent',
+      boxShadow: mine ? `0 0 24px ${C.primary}88` : 'none' }}>
       <T f={F.b} size={24} style={center}>{mine ? 'Your turn' : "Friend's turn"}</T>
       <T color={C.sub} style={center}>Friend has {u.others} {u.others === 1 ? 'card' : 'cards'}</T>
       <View style={{ alignItems: 'center', gap: 6 }}>
