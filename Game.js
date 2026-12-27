@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Alert, ScrollView, TouchableOpacity, View } from 'react-native';
-import { db, C, F, T, Btn, Input, run, safety, nameOf, center } from './lib';
+import { Alert, ScrollView, View } from 'react-native';
+import { db, C, F, T, Btn, Input, run, safety, nameOf, center, Pop, FadeIn, Avatar } from './lib';
 import Uno from './Uno';
 import Quiz from './Quiz';
 import Lie from './Lie';
+import Rain from './fx';
 
 const ms = (time) => Date.parse(time.replace(/(\.\d{3})\d+/, '$1'));
 
@@ -36,6 +37,7 @@ export default function Game({ id, me, other, back, next }) {
   if (!g) return <View style={{ padding: 20, gap: 12 }}><T>Loading…</T><Btn soft title="Back" onPress={back} /></View>;
 
   const won = g.winner === me;
+  const result = g.phase === 'choose' || g.phase === 'write';
   const say = (words) => <T f={F.b} size={24} style={center}>{words}</T>;
   const note = (words) => <T color={C.sub} style={center}>{words}</T>;
   const clock = secs > 0 && (
@@ -45,10 +47,10 @@ export default function Game({ id, me, other, back, next }) {
     </View>
   );
   const choice = (value, icon, label, color) => (
-    <TouchableOpacity onPress={() => act('choose', value)} style={{ flex: 1, backgroundColor: color, borderRadius: 20,
+    <Pop onPress={() => act('choose', value)} style={{ flex: 1, backgroundColor: color, borderRadius: 20,
       padding: 24, alignItems: 'center', gap: 8 }}>
-      <T size={36}>{icon}</T><T f={F.b} size={20}>{label}</T>
-    </TouchableOpacity>
+      <T size={36}>{icon}</T><T f={F.b} size={20} color={color === C.primary ? '#FFF' : C.text}>{label}</T>
+    </Pop>
   );
   let view;
   if (g.phase === 'invited') {
@@ -68,11 +70,11 @@ export default function Game({ id, me, other, back, next }) {
         {note(`You are ${g.p1 === me ? 'X' : 'O'}`)}
         <View style={{ width: 312, flexDirection: 'row', flexWrap: 'wrap', alignSelf: 'center' }}>
           {[...g.board].map((mark, i) => (
-            <TouchableOpacity key={i} onPress={() => g.turn === me && mark === '-' && act('move', String(i))}
+            <Pop key={i} onPress={() => g.turn === me && mark === '-' && act('move', String(i))}
               style={{ width: 96, height: 96, margin: 4, borderRadius: 16, backgroundColor: C.surface, borderWidth: 1,
                 borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}>
-              <T f={F.b} size={44} color={mark === 'X' ? C.light : C.accent}>{mark === '-' ? '' : mark}</T>
-            </TouchableOpacity>
+              <T f={F.b} size={44} color={mark === 'X' ? C.primary : C.warn}>{mark === '-' ? '' : mark}</T>
+            </Pop>
           ))}
         </View>
       </>
@@ -129,13 +131,20 @@ export default function Game({ id, me, other, back, next }) {
   }
 
   return (
+    <View style={{ flex: 1 }}>
+    {result && !won && <Rain />}
     <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }} keyboardShouldPersistTaps="handled">
       <T color={C.light} onPress={back}>‹ Back</T>
+      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 16 }}>
+        <Avatar p={{ id: me }} size={56} /><T f={F.b}>VS</T><Avatar p={other} size={56} />
+      </View>
       <T f={F.s} style={center}>You VS {nameOf(other)}</T>
       {view}
       {g.phase === 'play' && <Btn soft title="😈 I accept defeat" onPress={giveUp} />}
       {g.phase !== 'over' && <T color={C.error} style={center} onPress={() => act('quit')}>Quit game</T>}
       <T color={C.sub} style={center} onPress={() => safety(g.p1 === me ? g.p2 : g.p1)}>Report or block</T>
     </ScrollView>
+    {result && won && <Rain win />}
+    </View>
   );
 }

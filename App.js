@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Alert, BackHandler, KeyboardAvoidingView, ScrollView, TouchableOpacity, View } from 'react-native';
+import { Alert, BackHandler, KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
-import { useFonts, PlusJakartaSans_400Regular, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans';
-import { db, C, F, T, Btn, Input, Avatar, Card, Person, run, safety, nameOf, center } from './lib';
+import { useFonts, Manrope_400Regular, Manrope_600SemiBold, Manrope_700Bold } from '@expo-google-fonts/manrope';
+import { db, C, F, T, Btn, Input, Avatar, Card, Person, run, safety, nameOf, center, Pop, FadeIn } from './lib';
 import Game from './Game';
 import Chat from './Chat';
 
@@ -22,7 +22,7 @@ const Head = ({ p }) => (
 );
 
 export default function App() {
-  const [fonts, fontError] = useFonts({ PlusJakartaSans_400Regular, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold });
+  const [fonts, fontError] = useFonts({ Manrope_400Regular, Manrope_600SemiBold, Manrope_700Bold });
   const [session, setSession] = useState(undefined);
   useEffect(() => {
     db.auth.getSession().then(({ data }) => setSession(data.session));
@@ -32,7 +32,7 @@ export default function App() {
   const ready = (fonts || fontError) && session !== undefined;
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
           {!ready ? null : session ? <Main key={session.user.id} user={session.user} /> : <Login />}
@@ -142,9 +142,9 @@ function Main({ user }) {
   const answer = async (other, ok) => { await run(db.rpc('answer_friend', { other, ok })); load(); };
   const open = (p) => setView({ person: p });
 
-  if (view?.game) return <Game key={view.game} id={view.game} me={me.id} other={person(view.other)} back={close}
-    next={(game) => setView({ game, other: view.other })} />;
-  if (view?.chat) return <Chat me={me.id} other={view.chat} back={close} />;
+  if (view?.game) return <FadeIn key={view.game} style={{ flex: 1 }}><Game key={view.game} id={view.game} me={me.id} other={person(view.other)} back={close}
+    next={(game) => setView({ game, other: view.other })} /></FadeIn>;
+  if (view?.chat) return <FadeIn key='chat' style={{ flex: 1 }}><Chat me={me.id} other={view.chat} back={close} /></FadeIn>;
   if (view?.person) {
     const p = view.person;
     const l = link(p.id);
@@ -205,9 +205,9 @@ function Main({ user }) {
       <T f={F.s} size={18}>Friends</T>
       <ScrollView horizontal contentContainerStyle={{ gap: 14 }}>
         {friends.map((p) => (
-          <TouchableOpacity key={p.id} style={{ alignItems: 'center' }} onPress={() => open(p)}>
+          <Pop key={p.id} style={{ alignItems: 'center' }} onPress={() => open(p)}>
             <Avatar p={p} size={60} /><T size={12}>{nameOf(p)}</T>
-          </TouchableOpacity>
+          </Pop>
         ))}
         <Btn soft title="+ Add" onPress={() => setTab('Search')} />
       </ScrollView>
@@ -234,13 +234,13 @@ function Main({ user }) {
 
   return (
     <>
-      {screen}
+      <FadeIn key={tab} style={{ flex: 1 }}>{screen}</FadeIn>
       <View style={{ flexDirection: 'row', backgroundColor: C.surface, borderTopWidth: 1, borderColor: C.border }}>
         {TABS.map(([name, icon]) => (
-          <TouchableOpacity key={name} style={{ flex: 1, alignItems: 'center', paddingVertical: 8 }} onPress={() => setTab(name)}>
+          <Pop key={name} style={{ flex: 1, alignItems: 'center', paddingVertical: 8 }} onPress={() => setTab(name)}>
             <Ionicons name={tab === name ? icon : `${icon}-outline`} size={22} color={tab === name ? C.light : C.sub} />
             <T size={11} color={tab === name ? C.light : C.sub}>{name}</T>
-          </TouchableOpacity>
+          </Pop>
         ))}
       </View>
     </>

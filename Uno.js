@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
-import { TouchableOpacity, View } from 'react-native';
-import { db, C, F, T, Btn, run, center } from './lib';
+import { View } from 'react-native';
+import { db, C, F, T, Btn, run, center, Pop } from './lib';
 
-const HEX = { R: C.error, G: C.ok, B: C.primary, Y: C.warn, W: C.high };
-const NAMES = { R: 'Red', G: 'Green', B: 'Purple', Y: 'Yellow', W: 'Any' };
+const HEX = { R: '#B5544A', G: '#5F8A5B', B: '#4F6F9F', Y: '#A87B22', W: '#493329' };
+const NAMES = { R: 'Red', G: 'Green', B: 'Blue', Y: 'Yellow', W: 'Any' };
 const face = (c) => ({ S: '⊘', V: '⇄', D: '+2', W: '★', F: '+4' }[c[1]] || c[1]);
 const Tile = ({ c, onPress }) => (
-  <TouchableOpacity onPress={onPress} style={{ width: 62, height: 92, borderRadius: 12, backgroundColor: HEX[c[0]],
+  <Pop onPress={onPress} style={{ width: 62, height: 92, borderRadius: 12, backgroundColor: HEX[c[0]],
     borderWidth: 2, borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}>
-    <T f={F.b} size={28}>{face(c)}</T>
-  </TouchableOpacity>
+    <T f={F.b} size={28} color="#FFFFFF">{face(c)}</T>
+  </Pop>
 );
 const row = { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' };
 

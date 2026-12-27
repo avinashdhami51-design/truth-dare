@@ -35,7 +35,7 @@ export default function Chat({ me, other, back }) {
         {messages.map((m) => (
           <View key={m.id} style={{ alignSelf: m.sender === me ? 'flex-end' : 'flex-start', maxWidth: '80%',
             backgroundColor: m.sender === me ? C.primary : C.high, borderRadius: 18, padding: 12 }}>
-            <T>{m.body}</T>
+            <T color={m.sender === me ? '#FFFFFF' : C.text}>{m.body}</T>
           </View>
         ))}
       </ScrollView>
