@@ -13,9 +13,9 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - run: |
           npx --yes create-expo-app@latest app --template blank
-          cp *.js app/
+          cp *.js *.png app/
           cd app
-          npx expo install @supabase/supabase-js @react-native-async-storage/async-storage react-native-url-polyfill @expo-google-fonts/plus-jakarta-sans expo-font @expo/vector-icons react-native-safe-area-context
+          npx expo install @supabase/supabase-js @react-native-async-storage/async-storage react-native-url-polyfill @expo-google-fonts/manrope expo-font @expo/vector-icons react-native-safe-area-context
           node -e "const f=require('./app.json');f.expo.name='Truth or Dare';f.expo.android={...f.expo.android,package:'com.justchilling.truthdare'};require('fs').writeFileSync('app.json',JSON.stringify(f))"
           npx expo prebuild -p android
           cd android
